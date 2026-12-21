@@ -4,8 +4,11 @@
 .stills{opacity:0}
 .still .stills{opacity:1}
 .hybrid .scene:after{background:linear-gradient(90deg,#080e0ac9,transparent 86%),linear-gradient(#0007,transparent 36%,#0002 65%,#000a)}
-.hybrid .intro{max-width:78vw}
-.hybrid .intro h1{font-size:clamp(72px,min(8.6vw,14vh),150px);letter-spacing:-.055em}
+.hybrid .intro{max-width:100%;padding-right:0;font-family:Outfit,sans-serif;font-weight:300}
+.hybrid .intro h1{font:300 clamp(2.8rem,8vw,7.6rem)/.9 Outfit,sans-serif;letter-spacing:-.02em;color:#f0ede6}
+.hybrid .intro h1 span{color:#a5c33c}
+.hybrid .intro p{color:rgba(240,237,230,.6);letter-spacing:.05em;line-height:1.9;font-size:.85rem;max-width:480px}
+.hybrid .intro .btn{font-weight:400}
 .hybrid .controls{bottom:max(12px,env(safe-area-inset-bottom));padding:14px 0}
 .controls>div{display:flex;align-items:center;gap:6px}
 .controls button{border:1px solid #ffffff70;border-radius:50%;width:46px;height:46px;line-height:1}
@@ -18,8 +21,9 @@
 @media(max-width:800px){
  .hybrid .hero{height:max(610px,100svh);justify-content:flex-end;padding-bottom:clamp(122px,18svh,182px)}
  .hybrid .intro{max-width:100%}
- .hybrid .intro h1{font-size:clamp(56px,16vw,90px)}
+ .hybrid .intro h1{font-size:clamp(2.8rem,12vw,5rem);line-height:1}
  .hybrid .scene:after{background:linear-gradient(#0007,transparent 23%,#0007 48%,#000a 78%,#000b)}
+ .hybrid .intro p{font-size:.8rem}
  .controls button{width:44px;height:44px}
  .controls .playback{margin-right:2px}
  .controls>div{gap:4px}

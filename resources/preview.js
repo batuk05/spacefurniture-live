@@ -52,7 +52,7 @@ function motion(){
  sync()
 }
 function hero(){
-return `<section class="hero"><div class="scene">${gallery?img([0,2,3][slide],'fetchpriority="high"'):'<video class="film" muted loop playsinline preload="none" poster="../resources/hero-poster.webp" aria-hidden="true"></video><div class="stills">'+(slide?img([0,2,3][slide-1]):'')+'</div>'}</div><div class="intro"><h1>${t('Хүслийн<br>орон зай','Space to<br>live in')}</h1><p>${t('Таны орон зай, амьдралын хэв маягт тохируулан урласан тавилга.','Furniture made to fit your home and the way you live.')}</p>${link('furniture',t('Тавилга үзэх','Explore furniture'),'btn')}</div>
+return `<section class="hero"><div class="scene">${gallery?img([0,2,3][slide],'fetchpriority="high"'):'<video class="film" muted loop playsinline preload="none" poster="../resources/hero-poster.webp" aria-hidden="true"></video><div class="stills">'+(slide?img([0,2,3][slide-1]):'')+'</div>'}</div><div class="intro"><h1>${gallery?t('Хүслийн<br>орон зай','Space to<br>live in'):t('<span>ХҮСЛИЙН</span> ОРОН&nbsp;ЗАЙ','<span>SPACE</span> OF&nbsp;DESIRE')}</h1><p>${t('Таны орон зай, амьдралын хэв маягт тохируулан урласан тавилга.','Furniture made to fit your home and the way you live.')}</p>${link('furniture',t('Тавилга үзэх','Explore furniture'),'btn')}</div>
 <div class="controls"><span aria-live="polite">${caption()}</span><div>${gallery?'':'<button class="playback" hidden></button>'}<button data-step="-1" aria-label="${t('Өмнөх','Previous')}">←</button><button data-step="1" aria-label="${t('Дараах','Next')}">→</button></div></div></section>`}
 function cards(ids,category=false){
  return '<div class="grid">'+ids.map(i=>{
