@@ -12,9 +12,48 @@ const names=()=>t(['Цагаан','Элсэн шаргал','Ногоон','Са
 const socials=Q('template').innerHTML
 const logo='<a class="logo" translate="no" href="#home"><img width="940" height="788" src="'+R+'logo.png" alt="The Space Furniture"></a>'
 const link=(id,txt,cls='')=>'<a class="'+cls+'" href="#'+id+'">'+txt+'</a>'
+let cleanup, paused=false
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+function caption(){
+ if(gallery)return '0'+(slide+1)+' / 03　 '+cats()[[0,2,3][slide]]
+ return '0'+(slide+1)+' / 04　 '+(slide?cats()[[0,2,3][slide-1]]:t('Танилцуулга','Film'))
+}
+function motion(){
+ cleanup?.()
+ const v=Q('.film')
+ if(!v)return
+ const c=Q('.playback'), abort=new AbortController(), opts={signal:abort.signal}
+ let visible=false, manual=false
+ function update(){
+   c.hidden=slide!==0||!!v.error
+   c.ariaLabel=v.paused?t('Видео тоглуулах','Play video'):t('Түр зогсоох','Pause video')
+   c.dataset.paused=v.paused
+ }
+ function sync(){
+   if(!slide&&visible&&!document.hidden&&!dialog.open&&!paused&&(!reduce.matches||manual)){
+     if(!v.getAttribute('src'))v.src=R+'video.mp4'
+     v.muted=true
+     v.play().catch(update)
+   }else v.pause()
+   Q('.scene').classList.toggle('still',slide!==0)
+   update()
+ }
+ const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
+ observer.observe(v)
+ v.onplay=v.onpause=update
+ v.onerror=()=>{v.style.visibility='hidden';update()}
+ c.onclick=()=>{paused=!v.paused;manual=!paused;sync()}
+ document.addEventListener('visibilitychange',sync,opts)
+ reduce.addEventListener('change',()=>{manual=false;sync()},opts)
+ const modal=new MutationObserver(sync)
+ modal.observe(dialog,{attributes:true,attributeFilter:['open']})
+ v.refresh=sync
+ cleanup=()=>{abort.abort();observer.disconnect();modal.disconnect();v.pause();cleanup=null}
+ sync()
+}
 function hero(){
-return `<section class="hero"><div class="scene">${img([0,2,3][slide],'fetchpriority="high"')}</div><div class="intro"><h1>${t('Хүслийн<br>орон зай','Space to<br>live in')}</h1><p>${t('Таны орон зай, амьдралын хэв маягт тохируулан урласан тавилга.','Furniture made to fit your home and the way you live.')}</p>${link('furniture',t('Тавилга үзэх','Explore furniture'),'btn')}</div>
-<div class="controls"><span aria-live="polite">0${slide+1} / 03　 ${cats()[[0,2,3][slide]]}</span><div><button data-step="-1" aria-label="${t('Өмнөх','Previous')}">←</button><button data-step="1" aria-label="${t('Дараах','Next')}">→</button></div></div></section>`}
+return `<section class="hero"><div class="scene">${gallery?img([0,2,3][slide],'fetchpriority="high"'):'<video class="film" muted loop playsinline preload="none" poster="../resources/hero-poster.webp" aria-hidden="true"></video><div class="stills">'+(slide?img([0,2,3][slide-1]):'')+'</div>'}</div><div class="intro"><h1>${t('Хүслийн<br>орон зай','Space to<br>live in')}</h1><p>${t('Таны орон зай, амьдралын хэв маягт тохируулан урласан тавилга.','Furniture made to fit your home and the way you live.')}</p>${link('furniture',t('Тавилга үзэх','Explore furniture'),'btn')}</div>
+<div class="controls"><span aria-live="polite">${caption()}</span><div>${gallery?'':'<button class="playback" hidden></button>'}<button data-step="-1" aria-label="${t('Өмнөх','Previous')}">←</button><button data-step="1" aria-label="${t('Дараах','Next')}">→</button></div></div></section>`}
 function cards(ids,category=false){
  return '<div class="grid">'+ids.map(i=>{
  const start=category?'<a href="#furniture?category='+kinds[i]+'">':'<button data-photo="'+i+'">'
@@ -52,7 +91,7 @@ Q('#app').innerHTML=`<a class="skip" href="#main">${t("Үндсэн хэсэг �
 Q('dialog').innerHTML='<button class="close" aria-label="'+t('Хаах','Close')+'">×</button><nav>'+nav+'</nav>'+socials
 Q('dialog').ariaLabel=t('Цэс','Menu')
 document.querySelectorAll('nav .active').forEach(a=>a.setAttribute('aria-current','page'))
-tint()}
+tint();if(!gallery)motion()}
 const dialog=Q('dialog')
 document.addEventListener('click',e=>{
 let b=e.target.closest('button,a');if(!b)return
@@ -63,20 +102,30 @@ if(b.matches('.close,a')&&dialog.open)dialog.close()
 if(b.id==='lang'){en=!en;render();Q('#lang').focus({preventScroll:true})}
 if(b.matches('a[href^="#"]')){filter=-1;if(b.hash===location.hash){render();scrollTo(0,0)}}
 if(d.filter){history.replaceState(null,'',location.hash.split('?')[0]+(d.filter==='-1'?'':'?category='+d.filter));render();Q('[data-filter="'+filter+'"]').focus({preventScroll:true})}
-if(d.step){slide=(slide+3+Number(d.step))%3;changeSlide(slide);Q('.controls span').textContent='0'+(slide+1)+' / 03　 '+cats()[[0,2,3][slide]]}
+if(d.step){
+ const count=gallery?3:4
+ slide=(slide+count+Number(d.step))%count
+ if(gallery)changeSlide(slide)
+ else{
+   Q('.film').refresh()
+   if(slide)changeSlide(slide-1)
+ }
+ Q('.controls span').textContent=caption()
+}
 if(d.color){chosen=+d.color;tint()}
 if(d.photo){menuMarkup=dialog.innerHTML;dialog.ariaLabel=cats()[kinds[d.photo]];dialog.innerHTML='<button class="close" aria-label="'+t('Хаах','Close')+'">×</button>'+img(+d.photo)+link('contact',t('Үнийн санал авах','Request a quote'),'btn');dialog.showModal()}
 })
 let menuMarkup=''
 dialog.onclose=()=>{if(dialog.querySelector('img'))dialog.innerHTML=menuMarkup}
 async function changeSlide(index){
- const scene=Q('.scene'), next=new Image()
+ const scene=Q(gallery?'.scene':'.stills'), next=new Image()
  next.src=R+photos[[0,2,3][index]]
  next.alt=cats()[[0,2,3][index]]
  ;[next.width,next.height]=sizes[[0,2,3][index]]
  try{await next.decode()}catch{return}
- if(index!==slide||!scene.isConnected)return
+ if(index!==(gallery?slide:slide-1)||!scene.isConnected)return
  const old=scene.lastElementChild
+ if(!old){scene.append(next);return}
  scene.replaceChildren(old,next)
  old.setAttribute('aria-hidden','true')
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){

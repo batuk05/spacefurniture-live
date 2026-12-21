@@ -1,0 +1,51 @@
+.hybrid .hero{overflow:clip;background:#111614;height:max(680px,100svh);min-height:0;justify-content:flex-start;padding-top:7vh}
+.hybrid .scene{background:#131515 url(hero-poster.webp) center/cover}
+.film,.stills,.stills img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stills{opacity:0}
+.still .stills{opacity:1}
+.hybrid .scene:after{background:linear-gradient(90deg,#080e0ac9,transparent 86%),linear-gradient(#0007,transparent 36%,#0002 65%,#000a)}
+.hybrid .intro{max-width:78vw}
+.hybrid .intro h1{font-size:clamp(72px,min(8.6vw,14vh),150px);letter-spacing:-.055em}
+.hybrid .controls{bottom:max(12px,env(safe-area-inset-bottom));padding:14px 0}
+.controls>div{display:flex;align-items:center;gap:6px}
+.controls button{border:1px solid #ffffff70;border-radius:50%;width:46px;height:46px;line-height:1}
+.controls .playback{margin-right:12px}
+.playback:before{content:'';display:inline-block;width:5px;height:14px;border-inline:2px solid;vertical-align:4px}
+.playback[data-paused=true]:before{width:0;height:0;border:7px solid transparent;border-left:11px solid white;border-right:0;margin-left:3px}
+.hybrid .grid :is(a,button){overflow:clip}
+.hybrid .grid img{transform-origin:center}
+.hybrid .hero,.hybrid .intro,.hybrid .grid,.hybrid .studio{animation:none}
+@media(max-width:800px){
+ .hybrid .hero{height:max(610px,100svh);justify-content:flex-end;padding-bottom:clamp(122px,18svh,182px)}
+ .hybrid .intro{max-width:100%}
+ .hybrid .intro h1{font-size:clamp(56px,16vw,90px)}
+ .hybrid .scene:after{background:linear-gradient(#0007,transparent 23%,#0007 48%,#000a 78%,#000b)}
+ .controls button{width:44px;height:44px}
+ .controls .playback{margin-right:2px}
+ .controls>div{gap:4px}
+ .controls span{max-width:44%;text-wrap:balance}
+}
+@media(prefers-reduced-motion:no-preference){
+ .stills{transition:opacity .56s ease}
+ .hybrid .intro>*{animation:unfold 1s cubic-bezier(.19,.75,.25,1) backwards}
+ .hybrid .intro p{animation-delay:.12s}
+ .hybrid .intro .btn{animation-delay:.22s}
+ .hybrid .controls{animation:unfold .85s .3s backwards}
+ .hybrid dialog[open] nav{animation:none}
+ dialog[open] nav a{animation:unfold .45s cubic-bezier(.22,.7,.24,1) backwards}
+ dialog nav a:nth-child(n+3){animation-delay:.06s}
+ dialog nav a:nth-child(n+5){animation-delay:.11s}
+ dialog nav a:nth-child(n+7){animation-delay:.16s}
+ .hybrid .detail,.hybrid:not(.landing) .studio{animation:unfold .6s ease-out}
+ @supports(animation-timeline:view()){
+  .hero{view-timeline:--hero}
+  .hybrid .scene{animation:drift linear both;animation-timeline:--hero;animation-range:exit 0% exit 100%}
+  .hybrid .intro{animation:depart linear both;animation-timeline:--hero;animation-range:exit 0% exit 65%}
+  .hybrid.landing :is(.grid>a,.grid>button,.panel,.kitchen,.row){animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  .hybrid.landing .row{animation-range:entry 0% cover 22%}
+ }
+}
+@keyframes unfold{from{opacity:0;transform:translateY(18px)}}
+@keyframes drift{to{transform:translateY(19%) scale(1.055)}}
+@keyframes depart{to{opacity:0;transform:translateY(-5vh)}}
+@keyframes arrive{from{opacity:.28;transform:translateY(35px)}to{opacity:1;transform:none}}
